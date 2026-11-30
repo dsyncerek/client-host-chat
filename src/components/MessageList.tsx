@@ -1,38 +1,38 @@
-import firebase from 'firebase/app';
-import React, { FC, useEffect, useRef } from 'react';
-import { Message } from '../models/Message';
-import { MessageOwnerEnum } from '../models/MessageOwnerEnum';
+import { useEffect, useRef } from 'react';
+import { formatMessageTime } from '../format';
+import type { Message, MessageOwner } from '../chat/types';
 
-type MessageListProps = {
-  messages?: Message[];
-  autoScroll?: boolean;
-};
+interface MessageListProps {
+  messages: Message[];
+  viewer: MessageOwner;
+}
 
-export const MessageList: FC<MessageListProps> = ({ messages = [], autoScroll = true }) => {
-  const ref = useRef<HTMLDivElement>(null!);
+export const MessageList = ({ messages, viewer }: MessageListProps) => {
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (autoScroll && ref.current) {
-      ref.current.scrollTo(0, ref.current.scrollHeight);
+    if (ref.current) {
+      ref.current.scrollTop = ref.current.scrollHeight;
     }
-  }, [messages, autoScroll]);
-
-  const getDateString = (date: firebase.firestore.Timestamp): string => {
-    return date.toDate().toLocaleString();
-  };
+  }, [messages]);
 
   return (
-    <div ref={ref} className="list-group overflow-auto" style={{ height: 500 }}>
-      {messages.map((message, i) => (
-        <div key={i} className="list-group-item">
-          <div className={`text-${message.owner === MessageOwnerEnum.Client ? 'right' : 'left'}`}>
-            <div className="text-muted" style={{ fontSize: 12 }}>
-              {getDateString(message.date)}
+    <div ref={ref} className="message-list d-flex flex-column gap-2 p-3" aria-live="polite">
+      {!messages.length && <p className="text-body-secondary text-center my-auto">No messages yet.</p>}
+      {messages.map(message => {
+        const own = message.owner === viewer;
+
+        return (
+          <div key={message.id} className={`message ${own ? 'align-self-end text-end' : 'align-self-start'}`}>
+            <div className={`rounded-3 px-3 py-2 text-start ${own ? 'text-bg-primary' : 'bg-body-secondary'}`}>
+              {message.content}
             </div>
-            <div>{message.content}</div>
+            <time className="text-body-secondary small" dateTime={message.createdAt.toISOString()}>
+              {formatMessageTime(message.createdAt)}
+            </time>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 };

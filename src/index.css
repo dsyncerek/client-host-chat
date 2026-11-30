@@ -1,0 +1,9 @@
+.message-list {
+  height: min(60vh, 480px);
+  overflow-y: auto;
+}
+
+.message {
+  max-width: 80%;
+  overflow-wrap: anywhere;
+}

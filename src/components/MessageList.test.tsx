@@ -1,24 +1,23 @@
-import { shallow } from 'enzyme';
-import { firestore } from 'firebase';
-import React from 'react';
-import { Message } from '../models/Message';
-import { MessageOwnerEnum } from '../models/MessageOwnerEnum';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { makeMessage } from '../test/fixtures';
 import { MessageList } from './MessageList';
 
 describe('MessageList', () => {
-  const MESSAGES: Message[] = [
-    { content: 'hello', owner: MessageOwnerEnum.Client, date: firestore.Timestamp.fromMillis(0) },
-    { content: 'test message', owner: MessageOwnerEnum.Client, date: firestore.Timestamp.fromMillis(1) },
-    { content: 'test response', owner: MessageOwnerEnum.Host, date: firestore.Timestamp.fromMillis(2) },
-  ];
-
-  it('renders without crashing', () => {
-    shallow(<MessageList />);
+  it('shows an empty state', () => {
+    render(<MessageList messages={[]} viewer="client" />);
+    expect(screen.getByText('No messages yet.')).toBeInTheDocument();
   });
 
-  it('should display messages', () => {
-    const wrapper = shallow(<MessageList messages={MESSAGES} />);
+  it('aligns messages by owner from the viewer perspective', () => {
+    const messages = [
+      makeMessage({ id: '1', content: 'From client', owner: 'client' }),
+      makeMessage({ id: '2', content: 'From host', owner: 'host' }),
+    ];
+    render(<MessageList messages={messages} viewer="host" />);
 
-    expect(wrapper.find('.list-group-item')).toHaveLength(MESSAGES.length);
+    expect(screen.getByText('From host').parentElement).toHaveClass('align-self-end');
+    expect(screen.getByText('From client').parentElement).toHaveClass('align-self-start');
+    expect(screen.getAllByRole('time')[0]).toHaveAttribute('dateTime', messages[0]?.createdAt.toISOString());
   });
 });

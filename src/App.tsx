@@ -1,14 +1,14 @@
-import React, { FC } from 'react';
-import { BrowserRouter as Router, Redirect, Route, Switch } from 'react-router-dom';
-import { ClientChat } from './pages/ClientChat';
-import { HostChat } from './pages/HostChat';
+import { Navigate, Route, Routes } from 'react-router';
+import { Layout } from './components/Layout';
+import { ClientPage } from './pages/ClientPage';
+import { HostPage } from './pages/HostPage';
 
-export const App: FC = () => (
-  <Router>
-    <Switch>
-      <Route exact path="/host" component={HostChat} />
-      <Route exact path="/client" component={ClientChat} />
-      <Redirect to="/client" />
-    </Switch>
-  </Router>
+export const App = () => (
+  <Routes>
+    <Route element={<Layout />}>
+      <Route path="client" element={<ClientPage />} />
+      <Route path="host" element={<HostPage />} />
+      <Route path="*" element={<Navigate to="/client" replace />} />
+    </Route>
+  </Routes>
 );

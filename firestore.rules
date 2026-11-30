@@ -1,0 +1,27 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isText(value, maxLength) {
+      return value is string && value.trim().size() > 0 && value.size() <= maxLength;
+    }
+
+    match /chats/{chatId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['name', 'createdAt', 'lastMessageAt'])
+        && isText(request.resource.data.name, 50)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.lastMessageAt == request.time;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessageAt'])
+        && request.resource.data.lastMessageAt == request.time;
+
+      match /messages/{messageId} {
+        allow read: if true;
+        allow create: if request.resource.data.keys().hasOnly(['content', 'owner', 'createdAt'])
+          && isText(request.resource.data.content, 1000)
+          && request.resource.data.owner in ['client', 'host']
+          && request.resource.data.createdAt == request.time;
+      }
+    }
+  }
+}

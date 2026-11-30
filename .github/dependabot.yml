@@ -1,7 +1,17 @@
+# Portfolio project: only security updates are opened (regular version updates are disabled).
 version: 2
 updates:
   - package-ecosystem: npm
-    directory: '/'
+    directory: /
     schedule:
       interval: monthly
-    open-pull-requests-limit: 99
+    open-pull-requests-limit: 0
+    ignore:
+      # typescript-eslint supports TypeScript < 6.1
+      - dependency-name: typescript
+        versions: ['>=6.1.0']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
