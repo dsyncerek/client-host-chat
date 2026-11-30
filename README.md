@@ -6,7 +6,7 @@
 
 A real-time chat between website visitors (clients) and a support person (host). A client enters their name and starts a conversation; the host sees every conversation side by side and can reply to any of them. Messages appear instantly on both sides.
 
-**Demo:** [client view](https://client-host-chat.dsyncerek.workers.dev/client) · [host view](https://client-host-chat.dsyncerek.workers.dev/host). Open them in two browser windows to see the real-time sync.
+**Demo:** [client view](https://client-host-chat.dsyncerek.dev/client) · [host view](https://client-host-chat.dsyncerek.dev/host). Open them in two browser windows to see the real-time sync.
 
 ## Features
 
@@ -176,7 +176,7 @@ npm run test:cov
 
 ## Deployment (Cloudflare Workers)
 
-The production build is served by Cloudflare Workers as [static assets](https://developers.cloudflare.com/workers/static-assets/) (`wrangler.jsonc`). `not_found_handling: "single-page-application"` serves `index.html` for client-side routes such as `/host`.
+The production build is served by Cloudflare Workers as [static assets](https://developers.cloudflare.com/workers/static-assets/) (`wrangler.jsonc`). `not_found_handling: "single-page-application"` serves `index.html` for client-side routes such as `/host`. The app is served on the custom domain `client-host-chat.dsyncerek.dev`, configured in `routes`.
 
 - **Automatic:** the GitHub repository is connected with Workers Builds. Every push to `master` runs `npm run build` and `npx wrangler deploy`. The `VITE_FIREBASE_*` variables are set as build variables in the Cloudflare dashboard (Settings → Build → Variables).
 - **Manual:** `npx wrangler login`, then `npm run deploy` (uses the values from `.env`).
