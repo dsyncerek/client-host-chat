@@ -99,7 +99,7 @@ git clone https://github.com/dsyncerek/client-host-chat.git
 cd client-host-chat
 nvm use
 npm install
-cp .env.example .env   # fill in your Firebase web app config
+cp .env.example .env.local   # fill in your Firebase web app config
 npm run dev            # http://localhost:5173
 ```
 
@@ -112,7 +112,7 @@ npx firebase-tools deploy --only firestore:rules --project <your-project-id>
 
 ### Environment variables
 
-All variables are read at build time by Vite. They come from the Firebase console (Project settings → Your apps → Web app). These values identify the project and are not secrets; access is controlled by the security rules.
+All variables are read at build time by Vite. They come from the Firebase console (Project settings → Your apps → Web app). These values identify the project and are not secrets (they end up in the public bundle anyway); access is controlled by the security rules. The demo project's values are committed in `.env.production`, so production builds need no extra setup. To use your own Firebase project, put its values in `.env.local`, which takes precedence and is git-ignored.
 
 | Variable                    | Description                       |
 | --------------------------- | --------------------------------- |
@@ -178,7 +178,7 @@ npm run test:cov
 
 The production build is served by Cloudflare Workers as [static assets](https://developers.cloudflare.com/workers/static-assets/) (`wrangler.jsonc`). `not_found_handling: "single-page-application"` serves `index.html` for client-side routes such as `/host`. The app is served on the custom domain `client-host-chat.dsyncerek.dev`, configured in `routes`.
 
-- **Automatic:** the GitHub repository is connected with Workers Builds. Every push to `master` runs `npm run build` and `npx wrangler deploy`. The `VITE_FIREBASE_*` variables are set as build variables in the Cloudflare dashboard (Settings → Build → Variables).
-- **Manual:** `npx wrangler login`, then `npm run deploy` (uses the values from `.env`).
+- **Automatic:** the GitHub repository is connected with Workers Builds. Every push to `master` runs `npm run build` and `npx wrangler deploy`; the Firebase config comes from `.env.production`.
+- **Manual:** `npx wrangler login`, then `npm run deploy`.
 
 ## [License](LICENSE)
